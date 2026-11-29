@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, FileSpreadsheet, ImagePlus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
+import { Check, Eye, FileSpreadsheet, ImagePlus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import { createPortal } from 'react-dom';
 
 type ReturnOrder = {
   id: string;
@@ -44,9 +45,11 @@ export default function ReturnReconciliationPage({ admin, onError, onNotice }: P
   useEffect(() => { void refresh(); }, []);
   useEffect(() => {
     if (!viewingPhoto) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setViewingPhoto(null); };
     window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', closeOnEscape); };
   }, [viewingPhoto]);
 
 
@@ -193,13 +196,13 @@ export default function ReturnReconciliationPage({ admin, onError, onNotice }: P
       <tbody>{ordered.map((order, index) => <tr key={order.id}>
         {admin&&<td className="return-select-cell"><input aria-label={`Chọn đơn ${order.orderCode}`} type="checkbox" checked={selectedIds.includes(order.id)} onChange={event=>setSelectedIds(current=>event.target.checked?[...current,order.id]:current.filter(id=>id!==order.id))}/></td>}<td className="return-order-number">{index + 1}</td><td className="return-order-code">{order.orderCode}</td><td>{order.trackingCode}</td><td>{order.source}</td>
         <td className="return-products">{order.products.join(' · ')}</td>
-        <td>{order.confirmedAt ? <button type="button" className="return-proof-image-link" onClick={() => setViewingPhoto(order)} aria-label={`Xem ảnh xác nhận đơn ${order.orderCode}`}><img className="return-proof-thumbnail" src={`${API}/return-reconciliation/orders/${order.id}/photo`} alt={`Ảnh xác nhận đơn ${order.orderCode}`} loading="lazy"/><span>Đã xác nhận · Xem ảnh lớn</span></button> :
+        <td>{order.confirmedAt ? <button type="button" className="return-photo-open-button" onClick={() => setViewingPhoto(order)}><Eye size={15}/> Xem ảnh</button> :
           <div className="return-proof-actions"><label className="btn-secondary return-file-button"><ImagePlus size={15}/>{selectedFiles[order.id] ? 'Đã chọn ảnh' : 'Chọn ảnh'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0]; if (file) void selectImage(order.id, file); event.currentTarget.value = ''; }}/></label><button className="btn-primary" disabled={!selectedFiles[order.id] || confirming===order.id} onClick={() => void confirmReturn(order)}>{confirming===order.id?'Đang lưu...':<><Upload size={15}/> Xác nhận</>}</button></div>}
         </td></tr>)}
         {!loading && !ordered.length && <tr><td colSpan={admin?7:6} className="empty-cell">Chưa có đơn hoàn. Hãy nhập file Excel để bắt đầu.</td></tr>}
         {loading && <tr><td colSpan={admin?7:6} className="empty-cell">Đang tải danh sách...</td></tr>}
       </tbody></table></div>
     <p className="return-reconciliation-note">Ảnh JPG, PNG hoặc WebP; tối đa 5 MB mỗi đơn. Sau khi xác nhận, bản ghi và ảnh được lưu để nhân viên cùng xem.</p>
-    {viewingPhoto&&<div className="return-photo-viewer" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setViewingPhoto(null)}}><section className="return-photo-viewer-dialog" role="dialog" aria-modal="true" aria-label={`Ảnh xác nhận đơn ${viewingPhoto.orderCode}`}><button type="button" className="return-photo-viewer-close" onClick={()=>setViewingPhoto(null)} aria-label="Đóng ảnh"><X size={20}/><span>Đóng</span></button><img src={`${API}/return-reconciliation/orders/${viewingPhoto.id}/photo`} alt={`Ảnh xác nhận đơn ${viewingPhoto.orderCode}`}/><div className="return-photo-viewer-caption">Đơn {viewingPhoto.orderCode} · Vận đơn {viewingPhoto.trackingCode}</div></section></div>}
+    {viewingPhoto&&createPortal(<div className="return-photo-viewer" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setViewingPhoto(null)}}><section className="return-photo-viewer-dialog" role="dialog" aria-modal="true" aria-label={`Ảnh xác nhận đơn ${viewingPhoto.orderCode}`}><button type="button" className="return-photo-viewer-close" onClick={()=>setViewingPhoto(null)} aria-label="Đóng ảnh"><X size={20}/><span>Đóng</span></button><img src={`${API}/return-reconciliation/orders/${viewingPhoto.id}/photo`} alt={`Ảnh xác nhận đơn ${viewingPhoto.orderCode}`}/><div className="return-photo-viewer-caption">Đơn {viewingPhoto.orderCode} · Vận đơn {viewingPhoto.trackingCode}</div></section></div>,document.body)}
   </section>;
 }
