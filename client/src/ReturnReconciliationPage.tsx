@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Eye, FileSpreadsheet, ImagePlus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
+import { Check, FileSpreadsheet, ImagePlus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { createPortal } from 'react-dom';
 
@@ -196,7 +196,7 @@ export default function ReturnReconciliationPage({ admin, onError, onNotice }: P
       <tbody>{ordered.map((order, index) => <tr key={order.id}>
         {admin&&<td className="return-select-cell"><input aria-label={`Chọn đơn ${order.orderCode}`} type="checkbox" checked={selectedIds.includes(order.id)} onChange={event=>setSelectedIds(current=>event.target.checked?[...current,order.id]:current.filter(id=>id!==order.id))}/></td>}<td className="return-order-number">{index + 1}</td><td className="return-order-code">{order.orderCode}</td><td>{order.trackingCode}</td><td>{order.source}</td>
         <td className="return-products">{order.products.join(' · ')}</td>
-        <td>{order.confirmedAt ? <button type="button" className="return-photo-open-button" onClick={() => setViewingPhoto(order)}><Eye size={15}/> Xem ảnh</button> :
+        <td>{order.confirmedAt ? <button type="button" className="return-proof-image-link" onClick={() => setViewingPhoto(order)} aria-label={`Xem ảnh xác nhận đơn ${order.orderCode}`}><img className="return-proof-thumbnail" src={`${API}/return-reconciliation/orders/${order.id}/photo`} alt={`Ảnh xác nhận đơn ${order.orderCode}`} loading="lazy"/><span>Xem ảnh lớn</span></button> :
           <div className="return-proof-actions"><label className="btn-secondary return-file-button"><ImagePlus size={15}/>{selectedFiles[order.id] ? 'Đã chọn ảnh' : 'Chọn ảnh'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0]; if (file) void selectImage(order.id, file); event.currentTarget.value = ''; }}/></label><button className="btn-primary" disabled={!selectedFiles[order.id] || confirming===order.id} onClick={() => void confirmReturn(order)}>{confirming===order.id?'Đang lưu...':<><Upload size={15}/> Xác nhận</>}</button></div>}
         </td></tr>)}
         {!loading && !ordered.length && <tr><td colSpan={admin?7:6} className="empty-cell">Chưa có đơn hoàn. Hãy nhập file Excel để bắt đầu.</td></tr>}
