@@ -424,6 +424,7 @@ app.put('/api/holidays',roles('admin'),asyncRoute(async(req,res)=>{
 app.put('/api/holidays/pay-rate',roles('admin'),asyncRoute(async(req,res)=>{
   const b=z.object({extraPayPerShiftVnd:z.number().int().min(0).max(100000000)}).safeParse(req.body);if(!b.success)return res.status(400).json({error:'Mức cộng mỗi ca phải là số nguyên từ 0 đến 100.000.000 đồng.'});await pool.query(`INSERT INTO holiday_pay_settings(id,extra_pay_per_shift_vnd,updated_by,updated_at) VALUES(1,$1,$2,now()) ON CONFLICT(id) DO UPDATE SET extra_pay_per_shift_vnd=EXCLUDED.extra_pay_per_shift_vnd,updated_by=EXCLUDED.updated_by,updated_at=now()`,[b.data.extraPayPerShiftVnd,req.session.user!.id]);res.json({extraPayPerShiftVnd:b.data.extraPayPerShiftVnd});
 }));
+// Persist per-month machine audit results so payroll recalculates from the latest admin-reviewed status.
 app.get('/api/attendance-audits',asyncRoute(async(req,res)=>{
  const actor=req.session.user;if(!actor)return res.status(401).json({error:'Vui lòng đăng nhập.'});
  const {month='',year=''}=req.query as Record<string,string>;if(!/^\d{1,2}$/.test(month)||!/^\d{4}$/.test(year))return res.status(400).json({error:'Cần chọn tháng/năm hợp lệ.'});
