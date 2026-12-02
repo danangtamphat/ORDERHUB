@@ -456,3 +456,55 @@ html, body, body * { font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-seri
 
 /* Override the attendance table's generic white select styling for every reviewed status. */
 .machine-audit-person td select.attendance-result-select.attendance-result-ok,.attendance-badge.attendance-result-ok{background-color:#ddf7e9!important;color:#08774a!important;border-color:#b8e9ce!important}.machine-audit-person td select.attendance-result-select.attendance-result-late,.attendance-badge.attendance-result-late{background-color:#fff1d6!important;color:#a65d05!important;border-color:#f6d28e!important}.machine-audit-person td select.attendance-result-select.attendance-result-early,.attendance-badge.attendance-result-early{background-color:#e8f1ff!important;color:#2457bd!important;border-color:#c6d9ff!important}.machine-audit-person td select.attendance-result-select.attendance-result-late-early,.attendance-badge.attendance-result-late-early{background-color:#ffe5e5!important;color:#b4232d!important;border-color:#ffc2c2!important}.machine-audit-person td select.attendance-result-select.attendance-result-missing,.attendance-badge.attendance-result-missing{background-color:#f0eaff!important;color:#6941a5!important;border-color:#d8c7fa!important}
+
+/* Shared event themes: seasonal color and light ambient effects */
+body[data-site-theme="default"]{--event-primary:#315ce8;--event-secondary:#7452e9;--event-tint:#eef3ff;--event-border:#dce5ff}
+body[data-site-theme="tet"]{--event-primary:#a91e2b;--event-secondary:#e8a933;--event-tint:#fff6e4;--event-border:#f1d99e}
+body[data-site-theme="women_day"]{--event-primary:#ad3478;--event-secondary:#7042bd;--event-tint:#fff0f8;--event-border:#f0d3e6}
+body[data-site-theme="liberation"]{--event-primary:#bb2f37;--event-secondary:#d99b27;--event-tint:#fff6eb;--event-border:#efd9ae}
+body[data-site-theme="children_day"]{--event-primary:#147f9f;--event-secondary:#eb704e;--event-tint:#effbff;--event-border:#cdeaf0}
+body[data-site-theme="national_day"]{--event-primary:#b72335;--event-secondary:#e5ad34;--event-tint:#fff5e9;--event-border:#f0d9a4}
+body[data-site-theme="sale_99"]{--event-primary:#d84150;--event-secondary:#f08a2c;--event-tint:#fff1f1;--event-border:#f5d4d5}
+body[data-site-theme="sale_1010"]{--event-primary:#c84831;--event-secondary:#eda42b;--event-tint:#fff5ee;--event-border:#f1d9b7}
+body[data-site-theme="vietnam_women"]{--event-primary:#b6315a;--event-secondary:#e9874a;--event-tint:#fff0f5;--event-border:#f0d3df}
+body[data-site-theme="sale_1111"]{--event-primary:#d6412f;--event-secondary:#f2a024;--event-tint:#fff2ed;--event-border:#f3d4c8}
+body[data-site-theme="black_friday"]{--event-primary:#252a35;--event-secondary:#d0a432;--event-tint:#f3f4f6;--event-border:#d9dce2}
+body[data-site-theme="sale_1212"]{--event-primary:#5b40bb;--event-secondary:#d94a8f;--event-tint:#f6f0ff;--event-border:#ddd3f4}
+body[data-site-theme="christmas"]{--event-primary:#176448;--event-secondary:#c93642;--event-tint:#eefaf3;--event-border:#cce8d8}
+body[data-site-theme="new_year"]{--event-primary:#3158ad;--event-secondary:#8350c8;--event-tint:#eff4ff;--event-border:#d7dff3}
+body[data-site-theme]{background:radial-gradient(ellipse at 92% 4%,var(--event-tint) 0,transparent 34rem),linear-gradient(135deg,#eef3fb,#f8faff);transition:background 700ms ease}
+body[data-site-theme] .brand-header{background:radial-gradient(circle at 82% 18%,#ffffff24 0,transparent 25%),linear-gradient(112deg,var(--event-primary),var(--event-secondary))!important;transition:background 900ms ease}
+body[data-site-theme] .brand-lockup .brand-mark{box-shadow:0 0 0 1px #ffffff45,0 6px 18px #0002}
+body[data-site-theme] .btn-primary{background:linear-gradient(115deg,var(--event-primary),var(--event-secondary))!important;border-color:var(--event-primary)!important;box-shadow:0 5px 16px color-mix(in srgb,var(--event-primary) 25%,transparent)!important}
+body[data-site-theme] .horizontal-nav-item.active{color:var(--event-primary)!important;border-color:var(--event-primary)!important;background:linear-gradient(180deg,var(--event-tint),#ffffff00)!important}
+body[data-site-theme] .horizontal-nav-item.active svg{color:var(--event-primary)!important}
+body[data-site-theme] .stat-card,body[data-site-theme] .panel{border-color:var(--event-border)!important;transition:border-color 500ms ease,box-shadow 500ms ease}
+body[data-site-theme] .stat-card:hover{box-shadow:0 10px 26px color-mix(in srgb,var(--event-primary) 12%,transparent)}
+.brand-header .event-theme-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid #ffffff55!important;border-radius:8px;background:#ffffff18!important;color:#fff!important;white-space:nowrap}
+.brand-header .event-theme-trigger:hover{background:#ffffff30!important}
+.event-theme-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#10213f8c;backdrop-filter:blur(7px)}
+.event-theme-dialog{width:min(780px,calc(100vw - 28px));max-height:min(90vh,900px);overflow:auto;padding:22px;border:1px solid #dce6f5;border-radius:18px;background:linear-gradient(145deg,#fff,#f8fbff);box-shadow:0 28px 90px #06172f55;color:#213b5d}
+.event-theme-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.event-theme-heading h2{margin:7px 0 3px;font:800 23px Manrope,sans-serif;color:#18365d}
+.event-theme-heading p{margin:0;color:#7587a1;font-size:13px}
+.event-theme-heading .eyebrow{display:flex;align-items:center;gap:6px;color:#56709b}
+.event-theme-close{display:grid;place-items:center;width:36px;height:36px;border:1px solid #dbe4f1;border-radius:10px;background:#fff;color:#536782;cursor:pointer}
+.event-theme-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.event-theme-mode-row>button{display:flex;align-items:center;gap:10px;min-height:66px;padding:11px 13px;border:1px solid #dce5f2;border-radius:12px;background:#fff;color:#536984;text-align:left;cursor:pointer}
+.event-theme-mode-row>button.selected{border-color:#728aff;background:#f1f4ff;color:#294fca;box-shadow:0 0 0 2px #728aff22}
+.event-theme-mode-row>button:disabled,.event-theme-options>button:disabled{opacity:.65;cursor:wait}
+.event-theme-mode-row>button>span{display:grid;gap:4px;flex:1}.event-theme-mode-row b{font-size:13px}.event-theme-mode-row small{font-size:11.5px;color:#8090a6}
+.event-theme-active{display:grid;gap:7px;margin:0 0 17px;padding:13px 15px;border:1px solid var(--event-border,#dce5f2);border-radius:12px;background:var(--event-tint,#f4f7ff)}
+.event-theme-active>span{font-size:10px;font-weight:800;letter-spacing:.7px;color:#788ba7}
+.event-theme-active>strong{display:flex;align-items:center;gap:8px;font-size:16px;color:#244263}.event-theme-active>strong i{width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 3px #ffffffc0}
+.event-theme-active>small{color:#647994;font-size:12px}
+.event-theme-list-title{margin:0 0 9px;font-size:14px;color:#304c70}
+.event-theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.event-theme-options>button{display:flex;align-items:center;gap:10px;min-width:0;min-height:63px;padding:9px 10px;border:1px solid #e1e8f2;border-radius:11px;background:#fff;color:#35516f;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.event-theme-options>button:hover{transform:translateY(-1px);border-color:#b6c7e0;box-shadow:0 5px 14px #24446b12}
+.event-theme-options>button.current{border-color:#8096f5;background:#f7f8ff;box-shadow:0 0 0 2px #8096f51c}
+.event-theme-swatch{width:30px;height:30px;flex:none;border:2px solid #fff;border-radius:9px;box-shadow:0 1px 5px #1a345326}
+.event-theme-option-copy{display:grid;gap:3px;flex:1;min-width:0}.event-theme-option-copy b{font-size:12px}.event-theme-option-copy small{overflow:hidden;color:#8190a6;font-size:10.5px;line-height:1.3;text-overflow:ellipsis}
+.event-theme-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:13px;border-top:1px solid #e6ebf2}
+.event-theme-footer small{color:#75869d;font-size:11px;line-height:1.45}
+@media(max-width:680px){.event-theme-dialog{padding:16px}.event-theme-options{grid-template-columns:1fr}.event-theme-mode-row{grid-template-columns:1fr}.event-theme-footer{align-items:flex-start;flex-direction:column}.brand-header .event-theme-trigger{padding:0 7px}.brand-header .event-theme-trigger{font-size:11px}}
