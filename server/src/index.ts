@@ -41,6 +41,17 @@ const orderSchema = z.object({
   shareUserIds: z.array(z.string().uuid()).max(50).optional()
 });
 app.get('/api/health', (_req,res)=>res.json({ ok:true }));
+const siteThemeKeys=['default','tet','women_day','liberation','children_day','national_day','sale_99','sale_1010','vietnam_women','sale_1111','black_friday','sale_1212','christmas','new_year'] as const;
+const siteThemeSchema=z.object({mode:z.enum(['auto','manual']),themeKey:z.enum(siteThemeKeys)});
+app.get('/api/site-theme',roles('admin','manager','staff'),asyncRoute(async(_req,res)=>{
+  const {rows}=await pool.query(`SELECT mode,theme_key AS "themeKey" FROM site_theme_settings WHERE id=1`);
+  res.set('Cache-Control','no-store, max-age=0');res.json(rows[0]||{mode:'auto',themeKey:'default'});
+}));
+app.put('/api/site-theme',roles('admin'),asyncRoute(async(req,res)=>{
+  const body=siteThemeSchema.safeParse(req.body);if(!body.success)return res.status(400).json({error:'Cấu hình giao diện sự kiện không hợp lệ.'});
+  const {rows}=await pool.query(`INSERT INTO site_theme_settings(id,mode,theme_key,updated_by) VALUES(1,$1,$2,$3) ON CONFLICT(id) DO UPDATE SET mode=EXCLUDED.mode,theme_key=EXCLUDED.theme_key,updated_by=EXCLUDED.updated_by,updated_at=now() RETURNING mode,theme_key AS "themeKey"`,[body.data.mode,body.data.themeKey,req.session.user!.id]);
+  res.json(rows[0]);
+}));
 const webOrderSchema=z.object({sourceOrderId:z.string().uuid(),customer:z.object({name:z.string().trim().min(1).max(100),phone:z.string().regex(/^0\d{9}$/),address:z.string().trim().min(8).max(500)}),items:z.array(z.object({id:z.number().int().positive(),sku:z.string().trim().max(80).optional(),name:z.string().trim().min(1).max(180),gifts:z.array(z.string().trim().min(1).max(180)).max(10).optional(),price:z.number().int().nonnegative().max(1000000000),qty:z.number().int().min(1).max(20)})).min(1).max(30),paymentMethod:z.enum(['cod','bank_transfer']).default('cod'),subtotalVnd:z.number().int().nonnegative().max(1000000000).optional(),shippingVnd:z.number().int().nonnegative().max(1000000000).optional(),shippingDiscountVnd:z.number().int().nonnegative().max(1000000000).optional(),discountVnd:z.number().int().nonnegative().max(1000000000).optional(),totalVnd:z.number().int().nonnegative().max(1000000000)});
 app.post('/api/web-orders',asyncRoute(async(req,res)=>{
   const expected=process.env.CAMERA_WEB_ORDER_TOKEN||'',supplied=req.get('authorization')||'',expectedHeader='Bearer '+expected;
