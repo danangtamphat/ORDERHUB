@@ -509,3 +509,5 @@ body[data-site-theme] .stat-card:hover{box-shadow:0 10px 26px color-mix(in srgb,
 .event-theme-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:13px;border-top:1px solid #e6ebf2}
 .event-theme-footer small{color:#75869d;font-size:11px;line-height:1.45}
 @media(max-width:680px){.event-theme-dialog{padding:16px}.event-theme-options{grid-template-columns:1fr}.event-theme-mode-row{grid-template-columns:1fr}.event-theme-footer{align-items:flex-start;flex-direction:column}.brand-header .event-theme-trigger{padding:0 7px}.brand-header .event-theme-trigger{font-size:11px}}
+
+.event-theme-backdrop{z-index:20000}
