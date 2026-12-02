@@ -22,6 +22,9 @@ const themes:ThemeOption[]=[
  {key:'christmas',name:'Giáng sinh',event:'Christmas',color:'#176849',accent:'#d9484b',period:'20/12 – 26/12 hằng năm'},
  {key:'new_year',name:'Năm mới',event:'Chào năm mới',color:'#3158ad',accent:'#8a58d6',period:'29/12 – 02/01 hằng năm'}
 ];
+const themeArt:Partial<Record<ThemeKey,[string,string]>>={
+ tet:['🌸 🏮','🧧 ✨'],women_day:['🌷 💐','💝 🦋'],liberation:['🇻🇳 ⭐','🎖️ 🇻🇳'],children_day:['🎈 🧸','🎉 🪁'],sale_99:['🛍️ 🏷️','🔥 💸'],national_day:['🇻🇳 ⭐','🟥 ⭐'],sale_1010:['🛍️ 🏷️','🔥 💸'],vietnam_women:['🌹 👩‍🦰','💐 💝'],sale_1111:['🛒 🏷️','🔥 💸'],black_friday:['🏷️ ⚡','🛍️ 💥'],sale_1212:['🛍️ 💜','🏷️ ✨'],christmas:['🎅🏻 ❄️','🦌 🎄'],new_year:['🎆 ✨','🥂 🎉']
+};
 const tetDay:Record<number,string>={2026:'2026-02-17',2027:'2027-02-06',2028:'2028-01-26',2029:'2029-02-13',2030:'2030-02-02',2031:'2031-01-23',2032:'2032-02-11',2033:'2033-01-31',2034:'2034-02-19',2035:'2035-02-08',2036:'2036-01-28',2037:'2037-02-15',2038:'2038-02-04',2039:'2039-01-24',2040:'2040-02-12',2041:'2041-02-01',2042:'2042-01-22',2043:'2043-02-10',2044:'2044-01-30',2045:'2045-02-17'};
 const vietnamToday=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=(k:string)=>p.find(x=>x.type===k)?.value||'00';return get('year')+'-'+get('month')+'-'+get('day')};
 const inWindow=(md:string,start:string,end:string)=>md>=start&&md<=end;
@@ -52,15 +55,17 @@ async function request<T>(method:'GET'|'PUT',body?:ThemeSettings):Promise<T>{
 
 export default function EventThemeControl({admin,onError,onNotice}:{admin:boolean;onError:(message:string)=>void;onNotice:(message:string)=>void}){
  const [settings,setSettings]=useState<ThemeSettings>({mode:'auto',themeKey:'default'}),[today,setToday]=useState(vietnamToday),[open,setOpen]=useState(false),[busy,setBusy]=useState(false);
+ const [headerTarget,setHeaderTarget]=useState<HTMLElement|null>(null);
  const activeKey=settings.mode==='manual'?settings.themeKey:autoTheme(today),activeTheme=themes.find(t=>t.key===activeKey)||themes[0];
  useEffect(()=>{let live=true;const load=()=>request<ThemeSettings>('GET').then(next=>{if(live&&next?.mode&&next?.themeKey)setSettings(next)}).catch(()=>{});void load();const poll=window.setInterval(()=>{setToday(vietnamToday());void load()},30000);return()=>{live=false;window.clearInterval(poll)}},[]);
+ useEffect(()=>{const frame=window.requestAnimationFrame(()=>{const target=document.querySelector('.brand-header');if(target instanceof HTMLElement)setHeaderTarget(target)});return()=>window.cancelAnimationFrame(frame)},[]);
  useEffect(()=>{document.body.dataset.siteTheme=activeKey;return()=>{delete document.body.dataset.siteTheme}},[activeKey]);
  useEffect(()=>{if(!open)return;const prior=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=prior}},[open]);
  const save=async(next:ThemeSettings)=>{setBusy(true);try{const saved=await request<ThemeSettings>('PUT',next);setSettings(saved);onNotice(saved.mode==='auto'?'Đã bật giao diện tự đổi theo lịch sự kiện.':`Đã chọn giao diện ${themes.find(t=>t.key===saved.themeKey)?.name||saved.themeKey} cho toàn hệ thống.`)}catch(e){onError((e as Error).message)}finally{setBusy(false)}};
- if(!admin)return null;
  return <>
-  <button type="button" className="header-password event-theme-trigger" onClick={()=>setOpen(true)} title={`Theme hiện tại: ${activeTheme.name}`}><Palette size={14}/> Giao diện</button>
-  {open&&createPortal(<div className="event-theme-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}><section className="event-theme-dialog" role="dialog" aria-modal="true" aria-labelledby="event-theme-title">
+  {headerTarget&&themeArt[activeKey]&&createPortal(<div className={`event-art event-art-${activeKey}`} aria-hidden="true"><span>{themeArt[activeKey]?.[0]}</span><span>{themeArt[activeKey]?.[1]}</span></div>,headerTarget)}
+  {admin&&<button type="button" className="header-password event-theme-trigger" onClick={()=>setOpen(true)} title={`Theme hiện tại: ${activeTheme.name}`}><Palette size={14}/> Giao diện</button>}
+  {admin&&open&&createPortal(<div className="event-theme-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}><section className="event-theme-dialog" role="dialog" aria-modal="true" aria-labelledby="event-theme-title">
    <header className="event-theme-heading"><div><span className="eyebrow dark"><CalendarDays size={13}/> GIAO DIỆN THEO SỰ KIỆN</span><h2 id="event-theme-title">Chọn theme website</h2><p>Áp dụng đồng bộ cho admin, quản lý và nhân viên.</p></div><button type="button" className="event-theme-close" onClick={()=>setOpen(false)} aria-label="Đóng"><X size={20}/></button></header>
    <div className="event-theme-mode-row"><button type="button" disabled={busy} className={settings.mode==='auto'?'selected':''} onClick={()=>void save({...settings,mode:'auto'})}><CalendarDays size={16}/><span><b>Tự động theo lịch</b><small>Đổi theo sự kiện và ngày sale</small></span>{settings.mode==='auto'&&<Check size={16}/>}</button><button type="button" disabled={busy} className={settings.mode==='manual'?'selected':''} onClick={()=>void save({mode:'manual',themeKey:activeKey})}><Palette size={16}/><span><b>Admin chọn thủ công</b><small>Giữ theme đã chọn cho đến khi đổi</small></span>{settings.mode==='manual'&&<Check size={16}/>}</button></div>
    <div className="event-theme-active"><span>ĐANG HIỂN THỊ {settings.mode==='auto'?'· TỰ ĐỘNG':'· THỦ CÔNG'}</span><strong><i style={{background:activeTheme.color}}/>{activeTheme.name}</strong><small>{settings.mode==='auto'?activeTheme.period:`Được chọn thủ công · ${today.split('-').reverse().join('/')}`}</small></div>
