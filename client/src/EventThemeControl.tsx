@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CalendarDays, Check, Palette, X } from 'lucide-react';
 
 type ThemeKey='default'|'tet'|'women_day'|'liberation'|'children_day'|'national_day'|'sale_99'|'sale_1010'|'vietnam_women'|'sale_1111'|'black_friday'|'sale_1212'|'christmas'|'new_year';
@@ -54,17 +55,18 @@ export default function EventThemeControl({admin,onError,onNotice}:{admin:boolea
  const activeKey=settings.mode==='manual'?settings.themeKey:autoTheme(today),activeTheme=themes.find(t=>t.key===activeKey)||themes[0];
  useEffect(()=>{let live=true;const load=()=>request<ThemeSettings>('GET').then(next=>{if(live&&next?.mode&&next?.themeKey)setSettings(next)}).catch(()=>{});void load();const poll=window.setInterval(()=>{setToday(vietnamToday());void load()},30000);return()=>{live=false;window.clearInterval(poll)}},[]);
  useEffect(()=>{document.body.dataset.siteTheme=activeKey;return()=>{delete document.body.dataset.siteTheme}},[activeKey]);
+ useEffect(()=>{if(!open)return;const prior=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=prior}},[open]);
  const save=async(next:ThemeSettings)=>{setBusy(true);try{const saved=await request<ThemeSettings>('PUT',next);setSettings(saved);onNotice(saved.mode==='auto'?'Đã bật giao diện tự đổi theo lịch sự kiện.':`Đã chọn giao diện ${themes.find(t=>t.key===saved.themeKey)?.name||saved.themeKey} cho toàn hệ thống.`)}catch(e){onError((e as Error).message)}finally{setBusy(false)}};
  if(!admin)return null;
  return <>
   <button type="button" className="header-password event-theme-trigger" onClick={()=>setOpen(true)} title={`Theme hiện tại: ${activeTheme.name}`}><Palette size={14}/> Giao diện</button>
-  {open&&<div className="event-theme-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}><section className="event-theme-dialog" role="dialog" aria-modal="true" aria-labelledby="event-theme-title">
+  {open&&createPortal(<div className="event-theme-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}><section className="event-theme-dialog" role="dialog" aria-modal="true" aria-labelledby="event-theme-title">
    <header className="event-theme-heading"><div><span className="eyebrow dark"><CalendarDays size={13}/> GIAO DIỆN THEO SỰ KIỆN</span><h2 id="event-theme-title">Chọn theme website</h2><p>Áp dụng đồng bộ cho admin, quản lý và nhân viên.</p></div><button type="button" className="event-theme-close" onClick={()=>setOpen(false)} aria-label="Đóng"><X size={20}/></button></header>
    <div className="event-theme-mode-row"><button type="button" disabled={busy} className={settings.mode==='auto'?'selected':''} onClick={()=>void save({...settings,mode:'auto'})}><CalendarDays size={16}/><span><b>Tự động theo lịch</b><small>Đổi theo sự kiện và ngày sale</small></span>{settings.mode==='auto'&&<Check size={16}/>}</button><button type="button" disabled={busy} className={settings.mode==='manual'?'selected':''} onClick={()=>void save({mode:'manual',themeKey:activeKey})}><Palette size={16}/><span><b>Admin chọn thủ công</b><small>Giữ theme đã chọn cho đến khi đổi</small></span>{settings.mode==='manual'&&<Check size={16}/>}</button></div>
    <div className="event-theme-active"><span>ĐANG HIỂN THỊ {settings.mode==='auto'?'· TỰ ĐỘNG':'· THỦ CÔNG'}</span><strong><i style={{background:activeTheme.color}}/>{activeTheme.name}</strong><small>{settings.mode==='auto'?activeTheme.period:`Được chọn thủ công · ${today.split('-').reverse().join('/')}`}</small></div>
    <h3 className="event-theme-list-title">{settings.mode==='auto'?'Xem các theme và lịch tự đổi':'Chọn theme áp dụng'}</h3>
    <div className="event-theme-options">{themes.map(theme=><button type="button" key={theme.key} disabled={busy} className={activeKey===theme.key?'current':''} onClick={()=>void save({mode:'manual',themeKey:theme.key})}><span className="event-theme-swatch" style={{background:`linear-gradient(135deg,${theme.color},${theme.accent})`}}/><span className="event-theme-option-copy"><b>{theme.name}</b><small>{theme.period}</small></span>{activeKey===theme.key&&<Check size={17}/>}</button>)}</div>
    <footer className="event-theme-footer"><small>Ngày hiện tại tại Việt Nam: {today.split('-').reverse().join('/')} · Lựa chọn tự động được đồng bộ cho mọi tài khoản.</small><button type="button" className="btn-secondary" onClick={()=>setOpen(false)}>Đóng</button></footer>
-  </section></div>}
+  </section></div>,document.body)}
  </>;
 }
