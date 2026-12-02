@@ -511,3 +511,17 @@ body[data-site-theme] .stat-card:hover{box-shadow:0 10px 26px color-mix(in srgb,
 @media(max-width:680px){.event-theme-dialog{padding:16px}.event-theme-options{grid-template-columns:1fr}.event-theme-mode-row{grid-template-columns:1fr}.event-theme-footer{align-items:flex-start;flex-direction:column}.brand-header .event-theme-trigger{padding:0 7px}.brand-header .event-theme-trigger{font-size:11px}}
 
 .event-theme-backdrop{z-index:20000}
+
+/* Event-specific illustrations on the masthead */
+.brand-header{isolation:isolate;overflow:hidden}
+.brand-header .brand-header-row,.brand-header .header-quote{position:relative;z-index:2}
+.event-art{position:absolute;inset:0;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;padding:0 20px 7px;overflow:hidden;pointer-events:none}
+.event-art>span{display:block;white-space:nowrap;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:clamp(24px,2.5vw,38px);line-height:1;text-shadow:0 3px 9px #1527493b;filter:drop-shadow(0 3px 4px #14244527);animation:event-art-float 4.6s ease-in-out infinite}
+.event-art>span:last-child{animation-delay:-2.3s}
+.event-art-christmas>span{font-size:clamp(26px,2.8vw,42px)}
+.event-art-tet>span{filter:drop-shadow(0 2px 7px #c735334d)}
+.event-art-black_friday>span,.event-art-sale_99>span,.event-art-sale_1010>span,.event-art-sale_1111>span,.event-art-sale_1212>span{font-size:clamp(23px,2.3vw,35px)}
+@keyframes event-art-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@media(max-width:900px){.event-art{padding:0 10px 6px}.event-art>span{font-size:23px}.event-art-christmas>span{font-size:26px}}
+@media(max-width:560px){.event-art{padding:0 6px 5px}.event-art>span{font-size:19px}.event-art-christmas>span{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.event-art>span{animation:none}}
