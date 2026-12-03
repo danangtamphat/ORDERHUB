@@ -525,3 +525,13 @@ body[data-site-theme] .stat-card:hover{box-shadow:0 10px 26px color-mix(in srgb,
 @media(max-width:900px){.event-art{padding:0 10px 6px}.event-art>span{font-size:23px}.event-art-christmas>span{font-size:26px}}
 @media(max-width:560px){.event-art{padding:0 6px 5px}.event-art>span{font-size:19px}.event-art-christmas>span{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.event-art>span{animation:none}}
+
+
+/* Christmas storybook banner artwork */
+.event-art-christmas{position:relative;inset:auto;z-index:1;display:flex;align-items:center;justify-content:center;width:min(100%,920px);height:clamp(148px,20vw,224px);margin:0 auto 2px;padding:0;overflow:visible}
+.event-art-christmas .event-art-image{position:relative;z-index:1;display:block;width:min(100%,700px);height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 14px #102d3840)}
+.event-art-christmas::before,.event-art-christmas::after{position:absolute;z-index:2;inset:0;content:"";pointer-events:none;background-image:radial-gradient(#fff 0 1.4px,transparent 1.8px),radial-gradient(#fff 0 1px,transparent 1.5px),radial-gradient(#fff 0 1.8px,transparent 2.2px);background-size:47px 53px,71px 79px,113px 97px;background-position:0 0,24px 39px,62px 15px;animation:christmas-snowfall 8s linear infinite;opacity:.68}
+.event-art-christmas::after{background-size:83px 67px,59px 101px,137px 89px;background-position:19px 31px,51px 6px,4px 57px;animation-duration:12s;animation-delay:-5s;opacity:.42}
+@keyframes christmas-snowfall{from{background-position:0 0,24px 39px,62px 15px}to{background-position:0 250px,24px 339px,62px 215px}}
+@media(max-width:680px){.event-art-christmas{height:clamp(116px,38vw,164px);width:100%}.event-art-christmas .event-art-image{width:min(100%,580px)}}
+@media(prefers-reduced-motion:reduce){.event-art-christmas::before,.event-art-christmas::after{animation:none}}
