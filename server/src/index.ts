@@ -685,10 +685,10 @@ app.post('/api/order-complaints',roles('admin','manager','staff'),asyncRoute(asy
  if(assigned)await pool.query(`INSERT INTO employee_order_notifications(user_id,source_type,source_id,title,description) VALUES($1,'complaint',$2,$3,$4) ON CONFLICT(user_id,source_type,source_id) DO NOTHING`,[assigned,rows[0].id,`Khiếu nại mới: ${rows[0].trackingCode}`,`${source||'Nguồn đơn chưa rõ'} · ${rows[0].complaintType} · Hạn xử lý sau 10 ngày`]);
  res.status(201).json({case:rows[0]});
 }));
-app.patch('/api/order-complaints/:id/status',roles('admin','staff'),asyncRoute(async(req,res)=>{
+app.patch('/api/order-complaints/:id/status',roles('admin','staff','manager'),asyncRoute(async(req,res)=>{
  const id=z.string().uuid().safeParse(req.params.id);const body=z.object({complained:z.boolean(),compensated:z.boolean()}).safeParse(req.body);
  if(!id.success||!body.success)return res.status(400).json({error:'Trạng thái khiếu nại không hợp lệ.'});
- const actor=req.session.user!;const assignedUserId=actor.role==='staff'?actor.id:null;
+ const actor=req.session.user!;const assignedUserId=actor.role==='admin'?null:actor.id;
  const {rows}=await pool.query(`UPDATE order_complaint_cases SET complained=$2,compensated=$3,updated_at=now() WHERE id=$1 AND approved_at IS NULL AND ($4::uuid IS NULL OR responsible_user_id=$4) RETURNING id,complained,compensated`,[id.data,body.data.complained,body.data.compensated,assignedUserId]);
  if(!rows.length){const existing=await pool.query('SELECT responsible_user_id AS "responsibleUserId",approved_at AS "approvedAt" FROM order_complaint_cases WHERE id=$1',[id.data]);if(!existing.rows.length)return res.status(404).json({error:'Không tìm thấy khiếu nại.'});if(existing.rows[0].approvedAt)return res.status(409).json({error:'Khiếu nại đã được admin duyệt hoàn thành.'});return res.status(403).json({error:'Chỉ nhân viên chịu trách nhiệm hoặc admin mới được cập nhật.'})}
  res.json({case:rows[0]});
