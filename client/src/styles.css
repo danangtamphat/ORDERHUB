@@ -535,3 +535,6 @@ body[data-site-theme] .stat-card:hover{box-shadow:0 10px 26px color-mix(in srgb,
 @keyframes christmas-snowfall{from{background-position:0 0,24px 39px,62px 15px}to{background-position:0 250px,24px 339px,62px 215px}}
 @media(max-width:680px){.event-art-christmas{height:clamp(116px,38vw,164px);width:100%}.event-art-christmas .event-art-image{width:min(100%,580px)}}
 @media(prefers-reduced-motion:reduce){.event-art-christmas::before,.event-art-christmas::after{animation:none}}
+
+
+.penalty-compensation-view,.penalty-compensation-editor{display:grid;gap:4px;min-width:136px}.penalty-compensation-view>small{color:#8392a7;font-size:11px;white-space:nowrap}.penalty-compensation-edit{display:inline-flex;align-items:center;gap:4px;font-size:11px}.penalty-compensation-editor input{width:100%;min-width:120px}.penalty-compensation-actions{display:flex;gap:12px;font-size:12px}
