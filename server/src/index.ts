@@ -245,7 +245,20 @@ app.put('/api/profile',asyncRoute(async(req,res)=>{
   res.json({ok:true});
 }));
 app.get('/api/order-notifications',roles('admin','manager','staff'),asyncRoute(async(req,res)=>{
-  const {rows}=await pool.query(`WITH pending AS (SELECT id FROM employee_order_notifications WHERE user_id=$1 AND source_type='order' AND read_at IS NULL ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 20), marked AS (UPDATE employee_order_notifications n SET read_at=now() FROM pending p WHERE n.id=p.id RETURNING n.id,n.source_type AS "sourceType",n.title,n.description,n.created_at AS "createdAt") SELECT * FROM marked ORDER BY "createdAt" DESC`,[req.session.user!.id]);const website=await pool.query(`SELECT id,'website'::text AS "sourceType",'Đơn website chưa có mã PKE: '||customer_name AS title,customer_phone||' · '||to_char(total_vnd,'FM999G999G999G999')||' đ' AS description,created_at AS "createdAt" FROM camera_web_orders WHERE tracking_code IS NULL ORDER BY created_at DESC LIMIT 20`);const notifications=[...website.rows,...rows].sort((a,b)=>new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime());res.json({notifications});
+  const actor=req.session.user!;
+  if(actor.role==='admin')await pool.query(`INSERT INTO employee_order_notifications(user_id,source_type,source_id,title,description)
+    SELECT u.id,'complaint_overdue',c.id::text,'Khiếu nại quá hạn: '||c.tracking_code,COALESCE(NULLIF(c.source,''),'Nguồn đơn chưa rõ')||' · Hạn xử lý '||to_char(c.complaint_date+10,'DD/MM/YY')
+    FROM order_complaint_cases c CROSS JOIN users u
+    WHERE u.active=true AND u.role='admin' AND c.approved_at IS NULL AND c.complaint_date+10 < (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+    ON CONFLICT(user_id,source_type,source_id) DO NOTHING`);
+  const {rows}=await pool.query(`WITH pending AS (
+    SELECT id FROM employee_order_notifications WHERE user_id=$1 AND source_type IN ('order','complaint','complaint_overdue') AND read_at IS NULL ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 20
+  ), marked AS (
+    UPDATE employee_order_notifications n SET read_at=now() FROM pending p WHERE n.id=p.id
+    RETURNING n.id,n.source_type AS "sourceType",n.title,n.description,n.created_at AS "createdAt"
+  ) SELECT * FROM marked ORDER BY "createdAt" DESC`,[actor.id]);
+  const website=await pool.query(`SELECT id,'website'::text AS "sourceType",'Đơn website chưa có mã PKE: '||customer_name AS title,customer_phone||' · '||to_char(total_vnd,'FM999G999G999G999')||' đ' AS description,created_at AS "createdAt" FROM camera_web_orders WHERE tracking_code IS NULL ORDER BY created_at DESC LIMIT 20`);
+  const notifications=[...website.rows,...rows].sort((a,b)=>new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime());res.json({notifications});
 }));
 app.get('/api/web-orders/pending-count',roles('admin','manager','staff'),asyncRoute(async(_req,res)=>{const {rows}=await pool.query(`SELECT count(*)::int AS count FROM camera_web_orders WHERE status IN ('new','contacted') AND tracking_code IS NULL`);res.json({count:rows[0].count})}));
 app.get('/api/orders',asyncRoute(async(req,res)=>{
@@ -654,7 +667,7 @@ const orderComplaintSchema=z.object({orderCode:z.string().trim().max(100).defaul
 const complaintAssignee=async(source:string)=>{const normalized=source.toLocaleLowerCase('vi');const username=normalized.includes('shopee')?'vanphuong':normalized.includes('tiktok')||normalized.includes('tik tok')||normalized.includes('laz')?'thuy nhien':normalized.includes('viettel')?'kieuthu':'';if(!username)return null;const {rows}=await pool.query("SELECT id FROM users WHERE active=true AND role IN ('staff','manager') AND (lower(username)=lower($1) OR lower(display_name) LIKE $2) ORDER BY CASE WHEN lower(username)=lower($1) THEN 0 ELSE 1 END LIMIT 1",[username,username==='vanphuong'?'%phương%':username==='kieuthu'?'%thư%':'%nhiên%']);return rows[0]?.id||null};
 app.get('/api/order-complaints',roles('admin','manager','staff'),asyncRoute(async(_req,res)=>{
  const [cases,returns,users]=await Promise.all([
-  pool.query(`SELECT c.id,c.order_code AS "orderCode",c.tracking_code AS "trackingCode",c.source,c.products,c.complaint_date AS "complaintDate",c.complaint_type AS "complaintType",c.warehouse,c.complained,c.compensated,c.responsible_user_id AS "responsibleUserId",u.display_name AS "responsibleName",c.created_at AS "createdAt" FROM order_complaint_cases c LEFT JOIN users u ON u.id=c.responsible_user_id ORDER BY c.complaint_date DESC,c.created_at DESC`),
+  pool.query(`SELECT c.id,c.order_code AS "orderCode",c.tracking_code AS "trackingCode",c.source,c.products,c.complaint_date AS "complaintDate",c.complaint_type AS "complaintType",c.warehouse,c.complained,c.compensated,c.approved_at AS "approvedAt",c.approved_by AS "approvedBy",c.responsible_user_id AS "responsibleUserId",u.display_name AS "responsibleName",c.created_at AS "createdAt" FROM order_complaint_cases c LEFT JOIN users u ON u.id=c.responsible_user_id ORDER BY c.complaint_date DESC,c.created_at DESC`),
   pool.query(`SELECT order_code AS "orderCode",tracking_code AS "trackingCode",source,products FROM return_reconciliation_orders ORDER BY imported_at DESC LIMIT 5000`),
   pool.query("SELECT id,display_name AS name FROM users WHERE active=true AND role IN ('staff','manager') ORDER BY display_name")
  ]);
@@ -669,9 +682,10 @@ app.post('/api/order-complaints',roles('admin','manager','staff'),asyncRoute(asy
  VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11)
  RETURNING id,order_code AS "orderCode",tracking_code AS "trackingCode",source,products,complaint_date AS "complaintDate",complaint_type AS "complaintType",warehouse,complained,compensated,responsible_user_id AS "responsibleUserId"`,
  [d.orderCode||sourceOrder?.orderCode||'',d.trackingCode.toUpperCase(),source,d.products.length?JSON.stringify(d.products):JSON.stringify(sourceOrder?.products||[]),d.complaintDate,d.complaintType,d.warehouse,d.complained,d.compensated,assigned,req.session.user!.id]);
+ if(assigned)await pool.query(`INSERT INTO employee_order_notifications(user_id,source_type,source_id,title,description) VALUES($1,'complaint',$2,$3,$4) ON CONFLICT(user_id,source_type,source_id) DO NOTHING`,[assigned,rows[0].id,`Khiếu nại mới: ${rows[0].trackingCode}`,`${source||'Nguồn đơn chưa rõ'} · ${rows[0].complaintType} · Hạn xử lý sau 10 ngày`]);
  res.status(201).json({case:rows[0]});
 }));
-app.patch('/api/order-complaints/:id',roles('admin','manager','staff'),asyncRoute(async(req,res)=>{
+app.patch('/api/order-complaints/:id',roles('admin'),asyncRoute(async(req,res)=>{
  const id=z.string().uuid().safeParse(req.params.id);const parsed=orderComplaintSchema.safeParse(req.body);if(!id.success||!parsed.success)return res.status(400).json({error:'Thông tin khiếu nại không hợp lệ.'});
  const d=parsed.data;const assigned=d.responsibleUserId===undefined?await complaintAssignee(d.source):d.responsibleUserId;
  if(assigned){const valid=await pool.query("SELECT 1 FROM users WHERE id=$1 AND active=true AND role IN ('staff','manager')",[assigned]);if(!valid.rowCount)return res.status(400).json({error:'Nhân viên chịu trách nhiệm không hợp lệ.'})}
@@ -679,6 +693,13 @@ app.patch('/api/order-complaints/:id',roles('admin','manager','staff'),asyncRout
  RETURNING id,order_code AS "orderCode",tracking_code AS "trackingCode",source,products,complaint_date AS "complaintDate",complaint_type AS "complaintType",warehouse,complained,compensated,responsible_user_id AS "responsibleUserId"`,
  [id.data,d.orderCode,d.trackingCode.toUpperCase(),d.source,JSON.stringify(d.products),d.complaintDate,d.complaintType,d.warehouse,d.complained,d.compensated,assigned]);
  if(!rows.length)return res.status(404).json({error:'Không tìm thấy khiếu nại.'});res.json({case:rows[0]});
+}));
+app.patch('/api/order-complaints/:id/approve',roles('admin'),asyncRoute(async(req,res)=>{
+ const id=z.string().uuid().safeParse(req.params.id);if(!id.success)return res.status(400).json({error:'Mã khiếu nại không hợp lệ.'});
+ const {rows}=await pool.query(`UPDATE order_complaint_cases SET approved_at=now(),approved_by=$2,updated_at=now() WHERE id=$1 AND approved_at IS NULL RETURNING id,approved_at AS "approvedAt",approved_by AS "approvedBy"`,[id.data,req.session.user!.id]);
+ if(!rows.length){const existing=await pool.query('SELECT id,approved_at AS "approvedAt" FROM order_complaint_cases WHERE id=$1',[id.data]);if(!existing.rows.length)return res.status(404).json({error:'Không tìm thấy khiếu nại.'});return res.status(409).json({error:'Khiếu nại này đã được duyệt hoàn thành.'})}
+ await pool.query("UPDATE employee_order_notifications SET read_at=now() WHERE source_type='complaint_overdue' AND source_id=$1 AND read_at IS NULL",[id.data]);
+ res.json({case:rows[0]});
 }));
 app.delete('/api/order-complaints/:id',roles('admin'),asyncRoute(async(req,res)=>{
  const id=z.string().uuid().safeParse(req.params.id);if(!id.success)return res.status(400).json({error:'Mã khiếu nại không hợp lệ.'});
