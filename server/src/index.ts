@@ -632,6 +632,40 @@ async function resolveInventorySkus(codes:string[]){
   const {rows}=await pool.query('SELECT sku,btrim(name) AS name FROM inventory_items WHERE lower(btrim(sku))=ANY($1::text[])',[keys]);
   return new Map<string,{sku:string;name:string}>(rows.map((row:{sku:string;name:string})=>[row.sku.trim().toLocaleLowerCase(),row]));
 }
+const orderComplaintSchema=z.object({orderCode:z.string().trim().max(100).default(''),trackingCode:z.string().trim().min(1).max(100),source:z.string().trim().max(300).default(''),products:z.array(z.string().trim().max(1000)).max(100).default([]),complaintDate:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),complaintType:z.enum(['Tráo hàng','Hoàn thiếu hàng','Thất lạc hàng']),warehouse:z.string().trim().max(200).default(''),complained:z.boolean().default(false),compensated:z.boolean().default(false),responsibleUserId:z.string().uuid().nullable().optional()});
+const complaintAssignee=async(source:string)=>{const normalized=source.toLocaleLowerCase('vi');const username=normalized.includes('shopee')?'vanphuong':normalized.includes('tiktok')||normalized.includes('tik tok')||normalized.includes('laz')?'thuy nhien':normalized.includes('viettel')?'kieuthu':'';if(!username)return null;const {rows}=await pool.query("SELECT id FROM users WHERE active=true AND role IN ('staff','manager') AND (lower(username)=lower($1) OR lower(display_name) LIKE $2) ORDER BY CASE WHEN lower(username)=lower($1) THEN 0 ELSE 1 END LIMIT 1",[username,username==='vanphuong'?'%phương%':username==='kieuthu'?'%thư%':'%nhiên%']);return rows[0]?.id||null};
+app.get('/api/order-complaints',roles('admin','manager','staff'),asyncRoute(async(_req,res)=>{
+ const [cases,returns,users]=await Promise.all([
+  pool.query(`SELECT c.id,c.order_code AS "orderCode",c.tracking_code AS "trackingCode",c.source,c.products,c.complaint_date AS "complaintDate",c.complaint_type AS "complaintType",c.warehouse,c.complained,c.compensated,c.responsible_user_id AS "responsibleUserId",u.display_name AS "responsibleName",c.created_at AS "createdAt" FROM order_complaint_cases c LEFT JOIN users u ON u.id=c.responsible_user_id ORDER BY c.complaint_date DESC,c.created_at DESC`),
+  pool.query(`SELECT order_code AS "orderCode",tracking_code AS "trackingCode",source,products FROM return_reconciliation_orders ORDER BY imported_at DESC LIMIT 5000`),
+  pool.query("SELECT id,display_name AS name FROM users WHERE active=true AND role IN ('staff','manager') ORDER BY display_name")
+ ]);
+ res.json({cases:cases.rows,orders:returns.rows,employees:users.rows});
+}));
+app.post('/api/order-complaints',roles('admin','manager','staff'),asyncRoute(async(req,res)=>{
+ const parsed=orderComplaintSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Vui lòng nhập mã vận đơn, ngày, loại khiếu nại và thông tin hợp lệ.'});
+ const d=parsed.data;const {rows:sourceRows}=await pool.query('SELECT order_code AS "orderCode",source,products FROM return_reconciliation_orders WHERE lower(tracking_code)=lower($1) LIMIT 1',[d.trackingCode]);
+ const sourceOrder=sourceRows[0];const source=d.source||sourceOrder?.source||'';const assigned=d.responsibleUserId===undefined?await complaintAssignee(source):d.responsibleUserId;
+ if(assigned){const valid=await pool.query("SELECT 1 FROM users WHERE id=$1 AND active=true AND role IN ('staff','manager')",[assigned]);if(!valid.rowCount)return res.status(400).json({error:'Nhân viên chịu trách nhiệm không hợp lệ.'})}
+ const {rows}=await pool.query(`INSERT INTO order_complaint_cases(order_code,tracking_code,source,products,complaint_date,complaint_type,warehouse,complained,compensated,responsible_user_id,created_by)
+ VALUES($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11)
+ RETURNING id,order_code AS "orderCode",tracking_code AS "trackingCode",source,products,complaint_date AS "complaintDate",complaint_type AS "complaintType",warehouse,complained,compensated,responsible_user_id AS "responsibleUserId"`,
+ [d.orderCode||sourceOrder?.orderCode||'',d.trackingCode.toUpperCase(),source,d.products.length?JSON.stringify(d.products):JSON.stringify(sourceOrder?.products||[]),d.complaintDate,d.complaintType,d.warehouse,d.complained,d.compensated,assigned,req.session.user!.id]);
+ res.status(201).json({case:rows[0]});
+}));
+app.patch('/api/order-complaints/:id',roles('admin','manager','staff'),asyncRoute(async(req,res)=>{
+ const id=z.string().uuid().safeParse(req.params.id);const parsed=orderComplaintSchema.safeParse(req.body);if(!id.success||!parsed.success)return res.status(400).json({error:'Thông tin khiếu nại không hợp lệ.'});
+ const d=parsed.data;const assigned=d.responsibleUserId===undefined?await complaintAssignee(d.source):d.responsibleUserId;
+ if(assigned){const valid=await pool.query("SELECT 1 FROM users WHERE id=$1 AND active=true AND role IN ('staff','manager')",[assigned]);if(!valid.rowCount)return res.status(400).json({error:'Nhân viên chịu trách nhiệm không hợp lệ.'})}
+ const {rows}=await pool.query(`UPDATE order_complaint_cases SET order_code=$2,tracking_code=$3,source=$4,products=$5::jsonb,complaint_date=$6,complaint_type=$7,warehouse=$8,complained=$9,compensated=$10,responsible_user_id=$11,updated_at=now() WHERE id=$1
+ RETURNING id,order_code AS "orderCode",tracking_code AS "trackingCode",source,products,complaint_date AS "complaintDate",complaint_type AS "complaintType",warehouse,complained,compensated,responsible_user_id AS "responsibleUserId"`,
+ [id.data,d.orderCode,d.trackingCode.toUpperCase(),d.source,JSON.stringify(d.products),d.complaintDate,d.complaintType,d.warehouse,d.complained,d.compensated,assigned]);
+ if(!rows.length)return res.status(404).json({error:'Không tìm thấy khiếu nại.'});res.json({case:rows[0]});
+}));
+app.delete('/api/order-complaints/:id',roles('admin'),asyncRoute(async(req,res)=>{
+ const id=z.string().uuid().safeParse(req.params.id);if(!id.success)return res.status(400).json({error:'Mã khiếu nại không hợp lệ.'});
+ const result=await pool.query('DELETE FROM order_complaint_cases WHERE id=$1',[id.data]);if(!result.rowCount)return res.status(404).json({error:'Không tìm thấy khiếu nại.'});res.status(204).end();
+}));
 const returnOrderImportSchema=z.object({orders:z.array(z.object({orderCode:z.string().trim().min(1).max(100),trackingCode:z.string().trim().min(1).max(100),source:z.string().trim().min(1).max(300),products:z.array(z.string().trim().min(1).max(1000)).min(1).max(100)})).min(1).max(10000)});
 app.delete('/api/return-reconciliation/orders',roles('admin'),asyncRoute(async(req,res)=>{
  const parsed=z.object({ids:z.array(z.string().uuid()).min(1).max(5000)}).safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Vui lòng chọn ít nhất một đơn hoàn hợp lệ.'});
