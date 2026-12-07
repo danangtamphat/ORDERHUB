@@ -698,6 +698,7 @@ app.patch('/api/order-complaints/:id/approve',roles('admin'),asyncRoute(async(re
  const id=z.string().uuid().safeParse(req.params.id);if(!id.success)return res.status(400).json({error:'Mã khiếu nại không hợp lệ.'});
  const {rows}=await pool.query(`UPDATE order_complaint_cases SET approved_at=now(),approved_by=$2,updated_at=now() WHERE id=$1 AND approved_at IS NULL RETURNING id,approved_at AS "approvedAt",approved_by AS "approvedBy"`,[id.data,req.session.user!.id]);
  if(!rows.length){const existing=await pool.query('SELECT id,approved_at AS "approvedAt" FROM order_complaint_cases WHERE id=$1',[id.data]);if(!existing.rows.length)return res.status(404).json({error:'Không tìm thấy khiếu nại.'});return res.status(409).json({error:'Khiếu nại này đã được duyệt hoàn thành.'})}
+ await pool.query("UPDATE employee_order_notifications SET read_at=now() WHERE source_type='complaint_overdue' AND source_id=$1 AND read_at IS NULL",[id.data]);
  res.json({case:rows[0]});
 }));
 app.delete('/api/order-complaints/:id',roles('admin'),asyncRoute(async(req,res)=>{
