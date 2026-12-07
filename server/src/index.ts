@@ -502,6 +502,17 @@ app.post('/api/payroll/penalties',roles('admin'),asyncRoute(async(req,res)=>{
   const fineAmount=(type.fineAmount===null?p.fineAmount!:type.fineAmount)+p.compensationAmount,exists=await pool.query("SELECT id FROM users WHERE id=$1 AND role IN ('staff','manager') AND active=true AND resignation_pending=false",[p.userId]);if(!exists.rowCount)return res.status(404).json({error:'Không tìm thấy nhân viên.'});
   const {rows}=await pool.query(`INSERT INTO payroll_penalties(user_id,period_start,violation_date,description,note,points,fine_amount_vnd,created_by) VALUES($1,date_trunc('month',now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date,$2::date,$3,$4,$5,$6,$7) RETURNING id`,[p.userId,p.violationDate,type.name,p.note,type.points,fineAmount,req.session.user!.id]);res.status(201).json({ok:true,id:rows[0].id});
 }));
+app.put('/api/payroll/penalties/:id/compensation',roles('admin'),asyncRoute(async(req,res)=>{
+  const b=z.object({compensationAmount:z.number().int().min(0).max(1000000000)}).safeParse(req.body);
+  if(!b.success)return res.status(400).json({error:'Số tiền đền bù phải là số nguyên không âm.'});
+  const existing=await pool.query('SELECT description FROM payroll_penalties WHERE id=$1',[req.params.id]);
+  if(!existing.rowCount)return res.status(404).json({error:'Không tìm thấy khoản phạt.'});
+  const type=penaltyTypes.find(t=>t.key==='wrong_package'&&t.name===existing.rows[0].description);
+  if(!type)return res.status(400).json({error:'Chỉ lỗi gói sai / gói thiếu có thể chỉnh tiền đền bù.'});
+  const fineAmount=(type.fineAmount??0)+b.data.compensationAmount;
+  await pool.query('UPDATE payroll_penalties SET fine_amount_vnd=$2 WHERE id=$1',[req.params.id,fineAmount]);
+  res.json({ok:true,fineAmount,compensationAmount:b.data.compensationAmount});
+}));
 app.delete('/api/payroll/penalties/:id',roles('admin'),asyncRoute(async(req,res)=>{const {rowCount}=await pool.query('DELETE FROM payroll_penalties WHERE id=$1',[req.params.id]);if(!rowCount)return res.status(404).json({error:'Không tìm thấy khoản phạt.'});res.status(204).end()}));
 app.put('/api/payroll/:userId',roles('admin'),asyncRoute(async(req,res)=>{
   const b=z.object({month:z.number().int().min(1).max(12),year:z.number().int().min(2020).max(2100),workShiftsOverride:z.number().int().min(0).max(100).nullable().default(null),baseOverride:z.number().int().nonnegative().nullable().default(null),completionRate:z.number().int().min(0).max(100).default(100),otherIncome:z.number().int().nonnegative().default(0),latePenalty:z.number().int().nonnegative().default(0),lossPenalty:z.number().int().nonnegative().default(0),insurance:z.number().int().nonnegative().default(0),advance:z.number().int().nonnegative().default(0),holdback:z.number().int().nonnegative().default(0),holdbackOverride:z.boolean().default(false)}).safeParse(req.body);
