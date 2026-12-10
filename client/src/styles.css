@@ -623,3 +623,12 @@ body[data-site-theme] .stat-card:hover{box-shadow:0 10px 26px color-mix(in srgb,
 @media(prefers-reduced-motion:reduce){.order-celebration-card,.order-celebration-icon,.order-celebration-confetti i{animation:none!important}.order-celebration-confetti{display:none}}
 
 .web-order-status-tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:2px 1px 8px;scrollbar-width:thin}.web-order-status-tabs button{display:inline-flex;align-items:center;gap:7px;flex:none;padding:8px 12px;border:1px solid #dfe5ef;border-radius:999px;background:#fff;color:#566176;font-size:12px;font-weight:700;white-space:nowrap}.web-order-status-tabs button:hover{border-color:#aebbf4;color:#315ce8}.web-order-status-tabs button.active{border-color:#5268e8;background:#eef1ff;color:#3155df}.web-order-status-tabs button span{min-width:20px;padding:1px 6px;border-radius:99px;background:#f0f2f6;color:#718096;font-size:10px;text-align:center}.web-order-status-tabs button.active span{background:#dfe5ff;color:#3155df}
+
+.daily-sales-chart{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.daily-sales-chart-inner{width:100%;height:100%;min-width:0}
+.daily-sales-bar-label{opacity:0;animation:daily-sales-label-reveal .35s ease 4.7s forwards;pointer-events:none}
+.daily-sales-bar-amount{fill:#087653;font-size:11px;font-weight:750;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.daily-sales-bar-count{fill:#52647e;font-size:10px;font-weight:650;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+@keyframes daily-sales-label-reveal{to{opacity:1}}
+@media(max-width:640px){.daily-sales-chart-inner{min-width:680px}}
+@media(prefers-reduced-motion:reduce){.daily-sales-bar-label{animation:none;opacity:1}}
