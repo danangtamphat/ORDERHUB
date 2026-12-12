@@ -503,6 +503,7 @@ const penaltyTypes=[
   {key:'wrong_package',name:'Gói sai / gói thiếu',points:1,fineAmount:50000},
   {key:'wrong_or_missed_order',name:'Tạo sai đơn / sót đơn',points:1,fineAmount:50000},
   {key:'missed_package_order',name:'Gói sót đơn',points:1,fineAmount:0},
+  {key:'unpacked_order',name:'Không gói đơn',points:2,fineAmount:0},
   {key:'duplicate_package_order',name:'Tạo/gói trùng đơn',points:1,fineAmount:0},
   {key:'unprocessed_viettel',name:'Không xử lý đơn chờ xử lý Viettel',points:1,fineAmount:0},
   {key:'late_customer_reply',name:'Rep khách chậm / không rep khách',points:1,fineAmount:0},
