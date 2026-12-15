@@ -514,6 +514,7 @@ const penaltyTypes=[
   {key:'warranty_customer_return_late',name:'Không gửi trả bảo hành cho khách đúng hạn',points:1,fineAmount:0},
   {key:'missing_warranty_or_complaint',name:'Không nhập bảo hành / khiếu nại',points:2,fineAmount:0},
   {key:'personal_work',name:'Làm việc riêng trong giờ làm',points:5,fineAmount:0},
+  {key:'copy_order_after_hours',name:'Copy đơn ngoài giờ',points:5,fineAmount:0},
   {key:'low_customer_rating',name:'Sai phạm dẫn đến khách đánh giá 1, 2 sao',points:5,fineAmount:0},
   {key:'unapproved_absence',name:'Nghỉ không phép',points:10,fineAmount:0},
   {key:'missed_lost_order_claim',name:'Không khiếu nại khi có đơn thất lạc',points:10,fineAmount:null},
