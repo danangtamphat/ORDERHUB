@@ -71,7 +71,7 @@ app.patch('/api/web-orders/:id/link-order',roles('admin','manager','staff'),asyn
   const actor=req.session.user!;const client=await pool.connect();
   try{
     await client.query('BEGIN');
-    const website=await client.query('SELECT id,total_vnd AS "totalVnd",status,tracking_code AS "trackingCode",created_at AS "createdAt",((created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::time >= TIME '20:30' OR (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::time < TIME '08:00') AS "outsideBusinessHours" FROM camera_web_orders WHERE id=$1 FOR UPDATE',[req.params.id]);
+    const website=await client.query(`SELECT id,total_vnd AS "totalVnd",status,tracking_code AS "trackingCode",created_at AS "createdAt",((created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::time >= TIME '20:30' OR (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::time < TIME '08:00') AS "outsideBusinessHours" FROM camera_web_orders WHERE id=$1 FOR UPDATE`,[req.params.id]);
     if(!website.rows.length){await client.query('ROLLBACK');return res.status(404).json({error:'Không tìm thấy yêu cầu đặt hàng.'});}
     if(website.rows[0].status==='cancelled'){await client.query('ROLLBACK');return res.status(409).json({error:'Yêu cầu này đã bị hủy, không thể ghi nhận doanh thu.'});}
     if(website.rows[0].trackingCode){await client.query('ROLLBACK');return res.status(409).json({error:`Yêu cầu đã gắn mã ${website.rows[0].trackingCode}.`});}
