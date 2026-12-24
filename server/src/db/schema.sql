@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS camera_web_orders (
 );
 ALTER TABLE camera_web_orders ADD COLUMN IF NOT EXISTS payment_method text NOT NULL DEFAULT 'cod' CHECK (payment_method IN ('cod','bank_transfer'));
 ALTER TABLE camera_web_orders ADD COLUMN IF NOT EXISTS tracking_code text;
+ALTER TABLE camera_web_orders ADD COLUMN IF NOT EXISTS cancellation_reason text;
 CREATE UNIQUE INDEX IF NOT EXISTS camera_web_orders_tracking_code_unique ON camera_web_orders(tracking_code) WHERE tracking_code IS NOT NULL;
 CREATE INDEX IF NOT EXISTS camera_web_orders_created_idx ON camera_web_orders(created_at DESC);
 CREATE TABLE IF NOT EXISTS employee_order_notifications (
