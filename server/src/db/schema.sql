@@ -91,12 +91,14 @@ CREATE TABLE IF NOT EXISTS assigned_tasks (
   title text NOT NULL CHECK (length(title) BETWEEN 1 AND 160),
   description text NOT NULL DEFAULT '',
   deadline date NOT NULL,
+  penalty_points integer NOT NULL DEFAULT 1 CHECK (penalty_points BETWEEN 0 AND 100),
   completion_submitted_at timestamptz,
   completed_at timestamptz,
   created_by uuid NOT NULL REFERENCES users(id),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE assigned_tasks ADD COLUMN IF NOT EXISTS work_type text NOT NULL DEFAULT 'Công việc chung';
+ALTER TABLE assigned_tasks ADD COLUMN IF NOT EXISTS penalty_points integer NOT NULL DEFAULT 1 CHECK (penalty_points BETWEEN 0 AND 100);
 ALTER TABLE assigned_tasks ADD COLUMN IF NOT EXISTS completion_submitted_at timestamptz;
 CREATE INDEX IF NOT EXISTS assigned_tasks_assignee_deadline_idx ON assigned_tasks(assignee_user_id, deadline);
 CREATE TABLE IF NOT EXISTS task_review_notifications (
