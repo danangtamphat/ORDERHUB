@@ -540,7 +540,8 @@ body[data-site-theme] .stat-card:hover{box-shadow:0 10px 26px color-mix(in srgb,
 .event-art-new_year{position:relative;inset:auto;z-index:1;display:flex;align-items:center;justify-content:center;width:min(100%,1080px);aspect-ratio:3/1;height:auto;margin:0 auto 10px;padding:0;overflow:hidden;border:1px solid #efc65b;border-radius:18px;background:#a81722;box-shadow:0 12px 30px #49080d55,0 0 0 4px #e9c15b22}
 .event-art-new_year .event-art-image{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;object-position:center;}
 body[data-site-theme="new_year"]{background:radial-gradient(ellipse at 50% 0,#fff0d0 0,transparent 38rem),linear-gradient(135deg,#fff8ea,#fbf5ef)}
-body[data-site-theme="new_year"] .brand-header{background:linear-gradient(112deg,#981823,#bf2931 58%,#8e1720)!important}
+body[data-site-theme="new_year"] .brand-header{background:#a81722!important}
+body[data-site-theme="new_year"] .brand-header::before,body[data-site-theme="new_year"] .brand-header::after{content:none!important;display:none!important;background:none!important;animation:none!important}
 @media(max-width:680px){.event-art-new_year{width:100%;aspect-ratio:2.7/1;border-radius:12px;margin:0 auto 8px}}
 
 /* Make website order product details easy to scan when staff creates the order. */
