@@ -537,12 +537,12 @@ body[data-site-theme] .stat-card:hover{box-shadow:0 10px 26px color-mix(in srgb,
 @media(prefers-reduced-motion:reduce){.event-art-christmas::before,.event-art-christmas::after{animation:none}}
 
 /* Red and gold 2027 ram banner, composed to match the New Year artwork. */
-.event-art-new_year{position:relative;inset:auto;z-index:1;display:flex;align-items:center;justify-content:center;width:min(100%,1080px);aspect-ratio:3/1;height:auto;margin:0 auto 10px;padding:0;overflow:hidden;border:0;border-radius:0;background:transparent;box-shadow:none}
-.event-art-new_year .event-art-image{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;object-position:center;}
+.event-art-new_year{position:relative;inset:auto;z-index:1;display:flex;flex:0 0 100%;align-items:center;justify-content:center;width:100%;max-width:1360px;aspect-ratio:3/1;height:auto;margin:0 auto;padding:0;overflow:hidden;border:0;border-radius:0;background:#650001;box-shadow:none}
+.event-art-new_year .event-art-image{position:relative;z-index:1;display:block;flex:0 0 100%;width:100%;height:100%;object-fit:cover;object-position:center;}
 body[data-site-theme="new_year"]{background:radial-gradient(ellipse at 50% 0,#fff0d0 0,transparent 38rem),linear-gradient(135deg,#fff8ea,#fbf5ef)}
 body[data-site-theme="new_year"] .brand-header{background:#650001!important}
 body[data-site-theme="new_year"] .brand-header::before,body[data-site-theme="new_year"] .brand-header::after{content:none!important;display:none!important;background:none!important;animation:none!important}
-@media(max-width:680px){.event-art-new_year{width:100%;aspect-ratio:2.7/1;border-radius:0;margin:0 auto 8px}}
+@media(max-width:680px){.event-art-new_year{width:100%;max-width:none;aspect-ratio:3/1;border-radius:0;margin:0}}
 
 /* Make website order product details easy to scan when staff creates the order. */
 .web-order-item-main .web-order-item-name{color:#263247;font-size:14px;font-weight:750;line-height:1.45;overflow-wrap:anywhere}.web-order-item-main .web-order-item-sku{display:inline-flex;width:max-content;max-width:100%;white-space:normal;padding:3px 8px;border:1px solid #ffd7b8;border-radius:6px;background:#fff3e8;color:#b84900;font-size:11px;font-weight:800;line-height:1.35}.web-order-gift-lines{display:grid;gap:3px;margin-top:4px;padding:8px 10px;border:1px solid #ffd7b8;border-radius:8px;background:#fff8f1;color:#8c4a15;font-size:12px;line-height:1.4}.web-order-gift-lines>b{color:#c45100;font-size:11px;font-weight:800;white-space:normal}.web-order-gift-lines>span{overflow-wrap:anywhere}.web-order-items>li .web-order-qty{display:grid;justify-items:center;align-content:center;gap:2px;min-width:78px;padding:6px 10px;border:1px solid #dfe5ef;border-radius:8px;background:#f8fafc;text-align:center}.web-order-qty>small{color:#738096;font-size:9px;font-weight:750;letter-spacing:.05em}.web-order-qty>strong{color:#273149;font-size:16px;line-height:1.2}@media(max-width:600px){.web-order-items>li .web-order-qty{min-width:68px;padding:6px 8px}}
