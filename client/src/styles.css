@@ -392,7 +392,7 @@ html, body, body * { font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-seri
 .task-drafts-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .task-drafts-head strong,.task-drafts-head small{display:block}
 .task-drafts-head small{margin-top:3px;color:#8291a8;font-size:12px;font-weight:400}
-.task-draft-row{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1.2fr) 38px;align-items:center;gap:10px;padding:12px;border:1px solid #dbe5f3;border-radius:10px;background:#f8fbff}
+.task-draft-row{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1.2fr) minmax(150px,.55fr) 38px;align-items:center;gap:10px;padding:12px;border:1px solid #dbe5f3;border-radius:10px;background:#f8fbff}
 .task-draft-number{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e9efff;color:#3459d7;font-weight:800}
 .task-draft-row label{display:grid;gap:6px;font-size:12px;font-weight:600;color:#59677b}
 .task-draft-row input,.task-draft-row textarea,.task-edit-modal textarea{width:100%;border:1px solid #cdd7e5;border-radius:8px;background:#fff;padding:10px 11px;color:#20304a;font-size:13px}
@@ -407,6 +407,8 @@ html, body, body * { font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-seri
 .task-edit-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:4px}
 .task-action-edit{display:inline-flex;align-items:center;gap:4px}
 @media(max-width:680px){.task-draft-row{grid-template-columns:30px minmax(0,1fr) 36px}.task-draft-row label:nth-of-type(2){grid-column:2/4}.task-drafts-head{align-items:flex-start;flex-direction:column}}
+.task-penalty-rule{display:block;margin-top:4px;color:#a34d06;font-size:11px;font-weight:650}
+@media(max-width:680px){.task-draft-row label:nth-of-type(3){grid-column:2/4}}
 
 .holiday-pay-panel{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px;padding:18px}.holiday-pay-panel h3{margin:0 0 6px;color:#23467d}.holiday-pay-panel p{margin:0;color:#7186a7;font-size:13px}.holiday-pay-controls{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.holiday-pay-controls label{display:grid;gap:5px;min-width:190px;color:#536b8e;font-size:12px;font-weight:700}.holiday-pay-controls select,.holiday-pay-controls input{min-height:38px;border:1px solid #cbd9ee;border-radius:8px;padding:7px 10px;background:#fff;color:#243b60}.holiday-calendar-toggle{display:flex;align-items:center;gap:4px;margin:3px 0;color:#a34712;font-size:10px;font-weight:700}.holiday-badge{display:inline-block;margin-left:4px;border-radius:999px;background:#fff0d9;color:#a64b0c;padding:2px 6px;font-size:10px;font-weight:700;vertical-align:middle}@media(max-width:760px){.holiday-pay-panel{align-items:stretch;flex-direction:column}.holiday-pay-controls{align-items:stretch;flex-direction:column}}
 
@@ -472,7 +474,7 @@ body[data-site-theme="sale_1111"]{--event-primary:#d6412f;--event-secondary:#f2a
 body[data-site-theme="black_friday"]{--event-primary:#252a35;--event-secondary:#d0a432;--event-tint:#f3f4f6;--event-border:#d9dce2}
 body[data-site-theme="sale_1212"]{--event-primary:#5b40bb;--event-secondary:#d94a8f;--event-tint:#f6f0ff;--event-border:#ddd3f4}
 body[data-site-theme="christmas"]{--event-primary:#176448;--event-secondary:#c93642;--event-tint:#eefaf3;--event-border:#cce8d8}
-body[data-site-theme="new_year"]{--event-primary:#3158ad;--event-secondary:#8350c8;--event-tint:#eff4ff;--event-border:#d7dff3}
+body[data-site-theme="new_year"]{--event-primary:#a31925;--event-secondary:#d3a23d;--event-tint:#fff6e5;--event-border:#efd7a4}
 body[data-site-theme]{background:radial-gradient(ellipse at 92% 4%,var(--event-tint) 0,transparent 34rem),linear-gradient(135deg,#eef3fb,#f8faff);transition:background 700ms ease}
 body[data-site-theme] .brand-header{background:radial-gradient(circle at 82% 18%,#ffffff24 0,transparent 25%),linear-gradient(112deg,var(--event-primary),var(--event-secondary))!important;transition:background 900ms ease}
 body[data-site-theme] .brand-lockup .brand-mark{box-shadow:0 0 0 1px #ffffff45,0 6px 18px #0002}
@@ -535,6 +537,14 @@ body[data-site-theme] .stat-card:hover{box-shadow:0 10px 26px color-mix(in srgb,
 @keyframes christmas-snowfall{from{background-position:0 0,24px 39px,62px 15px}to{background-position:0 250px,24px 339px,62px 215px}}
 @media(max-width:680px){.event-art-christmas{height:clamp(116px,38vw,164px);width:100%}.event-art-christmas .event-art-image{width:min(100%,580px)}}
 @media(prefers-reduced-motion:reduce){.event-art-christmas::before,.event-art-christmas::after{animation:none}}
+
+/* Red and gold 2027 ram banner, composed to match the New Year artwork. */
+.event-art-new_year{position:relative;inset:auto;z-index:1;display:flex;flex:0 0 100%;align-items:center;justify-content:center;width:100%;max-width:1360px;aspect-ratio:3/1;height:auto;margin:0 auto;padding:0;overflow:hidden;border:0;border-radius:0;background:#650001;box-shadow:none}
+.event-art-new_year .event-art-image{position:relative;z-index:1;display:block;flex:0 0 100%;width:100%;height:100%;object-fit:cover;object-position:center;}
+body[data-site-theme="new_year"]{background:radial-gradient(ellipse at 50% 0,#fff0d0 0,transparent 38rem),linear-gradient(135deg,#fff8ea,#fbf5ef)}
+body[data-site-theme="new_year"] .brand-header{background:#650001!important}
+body[data-site-theme="new_year"] .brand-header::before,body[data-site-theme="new_year"] .brand-header::after{content:none!important;display:none!important;background:none!important;animation:none!important}
+@media(max-width:680px){.event-art-new_year{width:100%;max-width:none;aspect-ratio:3/1;border-radius:0;margin:0}}
 
 /* Make website order product details easy to scan when staff creates the order. */
 .web-order-item-main .web-order-item-name{color:#263247;font-size:14px;font-weight:750;line-height:1.45;overflow-wrap:anywhere}.web-order-item-main .web-order-item-sku{display:inline-flex;width:max-content;max-width:100%;white-space:normal;padding:3px 8px;border:1px solid #ffd7b8;border-radius:6px;background:#fff3e8;color:#b84900;font-size:11px;font-weight:800;line-height:1.35}.web-order-gift-lines{display:grid;gap:3px;margin-top:4px;padding:8px 10px;border:1px solid #ffd7b8;border-radius:8px;background:#fff8f1;color:#8c4a15;font-size:12px;line-height:1.4}.web-order-gift-lines>b{color:#c45100;font-size:11px;font-weight:800;white-space:normal}.web-order-gift-lines>span{overflow-wrap:anywhere}.web-order-items>li .web-order-qty{display:grid;justify-items:center;align-content:center;gap:2px;min-width:78px;padding:6px 10px;border:1px solid #dfe5ef;border-radius:8px;background:#f8fafc;text-align:center}.web-order-qty>small{color:#738096;font-size:9px;font-weight:750;letter-spacing:.05em}.web-order-qty>strong{color:#273149;font-size:16px;line-height:1.2}@media(max-width:600px){.web-order-items>li .web-order-qty{min-width:68px;padding:6px 8px}}
