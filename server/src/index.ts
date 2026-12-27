@@ -87,7 +87,7 @@ app.patch('/api/web-orders/:id/link-order',roles('admin','manager','staff'),asyn
       const owner=await client.query('SELECT id,role,resignation_pending AS pending FROM users WHERE id=$1 AND active=true',[ownerUserId]);
       if(!owner.rows[0]||owner.rows[0].role!=='staff'||owner.rows[0].pending){await client.query('ROLLBACK');return res.status(400).json({error:'Nhân viên phụ trách phải là tài khoản Staff đang hoạt động.'});}
       const recipients=[...new Set((body.data.shareUserIds||[]).filter(id=>id!==ownerUserId))];
-      if(recipients.length){const people=await client.query('SELECT id,role,resignation_pending AS pending FROM users WHERE id=ANY($1::uuid[]) AND active=true',[recipients]);if(people.rows.length!==recipients.length||people.rows.some(person=>person.role!=='staff'||person.pending)){await client.query('ROLLBACK');return res.status(400).json({error:'Chỉ được chia doanh thu cho nhân viên Staff đang hoạt động.'});}}
+      if(recipients.length){const people=await client.query("SELECT id,role,resignation_pending AS pending FROM users WHERE id=ANY($1::uuid[]) AND active=true",[recipients]);if(people.rows.length!==recipients.length||people.rows.some(person=>!['staff','manager'].includes(person.role)||person.pending)){await client.query('ROLLBACK');return res.status(400).json({error:'Chỉ được chia doanh thu cho nhân viên hoặc quản lý đang hoạt động.'});}}
       const desired=[ownerUserId,...recipients];
       if(!existing.rows.length){
         grossAmountVnd=Number(website.rows[0].totalVnd);
