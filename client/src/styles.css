@@ -640,3 +640,5 @@ body[data-site-theme="new_year"] .brand-header::before,body[data-site-theme="new
 
 
 .task-rejection-status{max-width:320px;margin-top:8px;padding:8px 10px;border-left:3px solid #d65d66;border-radius:6px;background:#fff1f1;color:#7f2931;font-size:12px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}.task-rejection-status strong{display:block;margin-bottom:3px}.task-rejection-status a{display:inline-block;margin-left:5px;color:#405edb;font-weight:700;text-decoration:underline}
+
+.web-order-search{display:flex;align-items:center;gap:10px;max-width:520px;margin:0 0 14px;padding:0 12px;border:1px solid #d7e0ed;border-radius:10px;background:#fff;color:#70809a}.web-order-search:focus-within{border-color:#5268e8;box-shadow:0 0 0 3px #5268e822}.web-order-search input{min-width:0;flex:1;padding:11px 0;border:0;outline:0;background:transparent;color:#29384f;font:inherit}.web-order-search input::placeholder{color:#91a0b5}@media(max-width:640px){.web-order-search{max-width:none}}
