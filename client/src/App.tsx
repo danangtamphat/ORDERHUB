@@ -240,7 +240,7 @@ function PetCompanion({tasks,user,onOpenTasks,onError,onNotice}:{tasks:Task[];us
 }
 function DailyReminders({user,people,tasks,onError,inlineAdmin=false}:{user:User;people:Person[];tasks:Task[];onError:(s:string)=>void;inlineAdmin?:boolean}){
  type Reminder={id:string;userId:string|null;displayName?:string;title:string;description:string};
- const[items,setItems]=useState<Reminder[]>([]),[open,setOpen]=useState(inlineAdmin),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[selectedUserIds,setSelectedUserIds]=useState<string[]>([]),[popup,setPopup]=useState<{title:string;description:string;kind:'reminder'|'scheduled'}|null>(null);
+ const[items,setItems]=useState<Reminder[]>([]),[open,setOpen]=useState(false),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[selectedUserIds,setSelectedUserIds]=useState<string[]>([]),[popup,setPopup]=useState<{title:string;description:string;kind:'reminder'|'scheduled'}|null>(null);
  const knownIds=useRef<Set<string>|null>(null),lastSlot=useRef('');
  const load=async()=>{try{const r=await api<{reminders:Reminder[]}>('/reminders');setItems(r.reminders);if(knownIds.current){const added=r.reminders.filter(item=>!knownIds.current!.has(item.id));const relevant=added.filter(item=>!item.userId||item.userId===user.id);if(relevant.length&&user.role!=='admin')setPopup({kind:'reminder',title:'Có lời nhắc mới',description:relevant.map(item=>[item.title,item.description].filter(Boolean).join('\n')).join('\n\n')});}knownIds.current=new Set(r.reminders.map(item=>item.id));}catch(e){onError((e as Error).message)}};
  useEffect(()=>{knownIds.current=null;void load();const timer=window.setInterval(()=>void load(),15000);return()=>window.clearInterval(timer)},[user.id]);
@@ -248,7 +248,7 @@ function DailyReminders({user,people,tasks,onError,inlineAdmin=false}:{user:User
  const create=async(e:FormEvent)=>{e.preventDefault();try{await api('/reminders',{method:'POST',body:JSON.stringify({userIds:selectedUserIds,title:title.trim(),description:description.trim()})});setTitle('');setDescription('');setSelectedUserIds([]);await load()}catch(e){onError((e as Error).message)}};
  const remove=async(id:string)=>{try{await api(`/reminders/${id}`,{method:'DELETE'});await load()}catch(e){onError((e as Error).message)}};
  return <div className={`daily-reminders ${inlineAdmin?'inline-reminders':''}`}>
-  {user.role==='admin'&&!inlineAdmin&&<button className="reminder-manage-toggle" onClick={()=>setOpen(v=>!v)}>🔔 Nhắc việc hằng ngày</button>}
+  {user.role==='admin'&&<button className="reminder-manage-toggle" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?'Ẩn':'🔔 Nhắc việc hằng ngày'}</button>}
   {open&&<section className="reminder-panel">
    <div className="reminder-panel-head"><div><b>🔔 Nhắc việc hằng ngày</b><p>Nhân viên nhận popup nhắc việc lúc 09:00 và 14:00 mỗi ngày.</p></div>{!inlineAdmin&&<button onClick={()=>setOpen(false)}>×</button>}</div>
    {user.role==='admin'&&<form className={inlineAdmin?'reminder-form-inline':''} onSubmit={create}>
