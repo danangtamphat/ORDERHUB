@@ -408,7 +408,7 @@ app.post('/api/tiktok-invoice-queue/import',roles('admin','manager','staff'),asy
 }));
 app.post('/api/tiktok-invoice-queue/match-cod',roles('admin','manager','staff'),asyncRoute(async(req,res)=>{
   const parsed=z.object({fileName:z.string().trim().min(1).max(255),entries:z.array(z.object({code:z.string().trim().min(1).max(5000),time:z.string().max(200),cod:z.string().max(200)})).min(1).max(10000)}).safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'File đối chiếu cần có dữ liệu hợp lệ ở cột A, C, F.'});
-  const entries=[...new Map(parsed.data.entries.map(entry=>[entry.code.toLocaleLowerCase('vi'),entry])).values()];
+  const deduped=new Map<string,{code:string;time:string;cod:string}>();for(const entry of parsed.data.entries)deduped.set(entry.code.toLocaleLowerCase('vi'),entry);const entries=[...deduped.values()];
   const {rows}=await pool.query(`WITH matches AS (SELECT lower(btrim(code)) AS code_key,time,cod FROM jsonb_to_recordset($1::jsonb) AS x(code text,time text,cod text)),changed AS (UPDATE tiktok_invoice_items i SET matched_time=m.time,matched_cod=m.cod FROM matches m WHERE lower(btrim(i.value_a))=m.code_key RETURNING i.id) SELECT count(*)::int AS "matchedRows" FROM changed`,[JSON.stringify(entries)]);
   res.json({matchedRows:Number(rows[0].matchedRows),lookupRows:entries.length,fileName:parsed.data.fileName});
 }));
