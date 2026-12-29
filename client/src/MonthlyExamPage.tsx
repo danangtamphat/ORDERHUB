@@ -42,4 +42,3 @@ export default function MonthlyExamPage({admin,role,onError,onNotice}:{admin:boo
  </>}
  </section>
 }
-
