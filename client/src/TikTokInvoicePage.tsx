@@ -13,7 +13,7 @@ type InvoiceRow = { rowNumber: number; a: string; e: string; f: string; g: strin
 const sheetToMatrix = (sheet: XLSX.WorkSheet): unknown[][] => {
   // Some TikTok exports have a stale !ref (for example A1:BR2 while populated cells continue through row 76).
   // Rebuild the true range from cell addresses so sheet_to_json does not silently drop those rows.
-  const addresses = Object.keys(sheet).filter(address => /^[A-Z]+\\d+$/.test(address));
+  const addresses = Object.keys(sheet).filter(address => /^[A-Z]+\d+$/.test(address));
   if (!addresses.length) return [];
   const coordinates = addresses.map(address => XLSX.utils.decode_cell(address));
   const range = {
