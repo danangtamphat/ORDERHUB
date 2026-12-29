@@ -10,6 +10,29 @@ type InvoiceItem = {
   uploadedAt: string; uploadedByName: string;
 };
 type InvoiceRow = { rowNumber: number; a: string; e: string; f: string; g: string };
+const sheetToMatrix = (sheet: XLSX.WorkSheet): unknown[][] => {
+  // Some TikTok exports have a stale !ref (for example A1:BR2 while populated cells continue through row 76).
+  // Rebuild the true range from cell addresses so sheet_to_json does not silently drop those rows.
+  const addresses = Object.keys(sheet).filter(address => /^[A-Z]+\\d+$/.test(address));
+  if (!addresses.length) return [];
+  const coordinates = addresses.map(address => XLSX.utils.decode_cell(address));
+  const range = {
+    s: {
+      r: Math.min(...coordinates.map(cell => cell.r)),
+      c: Math.min(...coordinates.map(cell => cell.c))
+    },
+    e: {
+      r: Math.max(...coordinates.map(cell => cell.r)),
+      c: Math.max(...coordinates.map(cell => cell.c))
+    }
+  };
+  return XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+    header: 1,
+    defval: '',
+    raw: false,
+    range: XLSX.utils.encode_range(range)
+  });
+};
 const cellText = (value: unknown) => String(value ?? '').trim();
 const api = async <T,>(path: string, init?: RequestInit): Promise<T> => {
   const response = await fetch(API + path, { cache: 'no-store', credentials: 'include', headers: { 'Content-Type': 'application/json', ...init?.headers }, ...init });
@@ -55,7 +78,7 @@ export default function TikTokInvoicePage({ onError, onNotice }: { onError: (mes
       const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
       const first = workbook.SheetNames[0];
       if (!first || !workbook.Sheets[first]) throw new Error('File Excel không có sheet dữ liệu.');
-      const matrix = XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[first], { header: 1, defval: '', raw: false });
+      const matrix = sheetToMatrix(workbook.Sheets[first]);
       if (matrix.length < 2) throw new Error('File cần có một dòng tiêu đề và ít nhất một dòng đơn hàng.');
       const header = matrix[0] || [];
       const headers = {
@@ -88,7 +111,7 @@ export default function TikTokInvoicePage({ onError, onNotice }: { onError: (mes
       const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
       const first = workbook.SheetNames[0];
       if (!first || !workbook.Sheets[first]) throw new Error('File Excel không có sheet dữ liệu.');
-      const matrix = XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[first], { header: 1, defval: '', raw: false });
+      const matrix = sheetToMatrix(workbook.Sheets[first]);
       const entries = matrix.map(row => ({ code: cellText(row[0]), time: cellText(row[2]), cod: cellText(row[5]) })).filter(entry => entry.code);
       if (!entries.length) throw new Error('Không tìm thấy mã đơn ở cột A.');
       const result = await api<{ matchedRows: number; lookupRows: number }>('/tiktok-invoice-queue/match-cod', {
