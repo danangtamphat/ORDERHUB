@@ -392,6 +392,24 @@ app.delete('/api/users/:id',roles('admin'),asyncRoute(async(req,res)=>{
   if(!result.rowCount)return res.status(404).json({error:'Không tìm thấy tài khoản.'});
   res.status(204).end();
 }));
+const tiktokInvoiceImportSchema=z.object({
+  fileName:z.string().trim().min(1).max(255),
+  headers:z.object({a:z.string().max(120),e:z.string().max(120),f:z.string().max(120),g:z.string().max(120)}),
+  rows:z.array(z.object({rowNumber:z.number().int().positive().max(100000),a:z.string().max(5000),e:z.string().max(5000),f:z.string().max(5000),g:z.string().max(5000)})).min(1).max(3000)
+});
+app.get('/api/tiktok-invoice-queue',roles('admin','manager','staff'),asyncRoute(async(_req,res)=>{
+  const {rows}=await pool.query(`SELECT i.id,i.row_number AS "rowNumber",i.value_a AS "valueA",i.value_e AS "valueE",i.value_f AS "valueF",i.value_g AS "valueG",i.exported_at AS "exportedAt",i.exported_by AS "exportedBy",exporter.display_name AS "exportedByName",b.id AS "batchId",b.file_name AS "fileName",b.header_a AS "headerA",b.header_e AS "headerE",b.header_f AS "headerF",b.header_g AS "headerG",b.uploaded_at AS "uploadedAt",u.display_name AS "uploadedByName" FROM tiktok_invoice_items i JOIN tiktok_invoice_batches b ON b.id=i.batch_id JOIN users u ON u.id=b.uploaded_by LEFT JOIN users exporter ON exporter.id=i.exported_by ORDER BY b.uploaded_at DESC,i.row_number ASC LIMIT 10000`);
+  res.set('Cache-Control','no-store, max-age=0');res.json({items:rows});
+}));
+app.post('/api/tiktok-invoice-queue/import',roles('admin','manager','staff'),asyncRoute(async(req,res)=>{
+  const parsed=tiktokInvoiceImportSchema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'File Excel không có dữ liệu hợp lệ ở các cột A, E, F, G.'});
+  const data=parsed.data;if(data.rows.some(row=>![row.a,row.e,row.f,row.g].some(value=>value.trim())))return res.status(400).json({error:'Danh sách có dòng trống. Hãy bỏ các dòng trống rồi tải lại.'});
+  const client=await pool.connect();try{await client.query('BEGIN');const batch=(await client.query(`INSERT INTO tiktok_invoice_batches(file_name,header_a,header_e,header_f,header_g,uploaded_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`,[data.fileName,data.headers.a||'A',data.headers.e||'E',data.headers.f||'F',data.headers.g||'G',req.session.user!.id])).rows[0];for(const row of data.rows)await client.query(`INSERT INTO tiktok_invoice_items(batch_id,row_number,value_a,value_e,value_f,value_g) VALUES($1,$2,$3,$4,$5,$6)`,[batch.id,row.rowNumber,row.a,row.e,row.f,row.g]);await client.query('COMMIT');res.status(201).json({batchId:batch.id,imported:data.rows.length});}catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
+}));
+app.patch('/api/tiktok-invoice-queue/:id/status',roles('admin','manager','staff'),asyncRoute(async(req,res)=>{
+  const parsed=z.object({exported:z.boolean()}).safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'Trạng thái hóa đơn không hợp lệ.'});
+  const exported=parsed.data.exported;const {rows}=await pool.query(`UPDATE tiktok_invoice_items SET exported_by=CASE WHEN $1 THEN $2::uuid ELSE NULL END,exported_at=CASE WHEN $1 THEN now() ELSE NULL END WHERE id=$3 RETURNING id,exported_by AS "exportedBy",exported_at AS "exportedAt"`,[exported,req.session.user!.id,req.params.id]);if(!rows.length)return res.status(404).json({error:'Không tìm thấy dòng hóa đơn.'});res.json({item:rows[0]});
+}));
 app.get('/api/tasks',asyncRoute(async(req,res)=>{
   if(!req.session.user)return res.status(401).json({error:'Vui lòng đăng nhập.'});
   const actor=req.session.user;const {month='',year='',userId=''}=req.query as Record<string,string>;
