@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, FileSpreadsheet, RefreshCw, Search, Upload } from 'lucide-react';
+import { Check, Download, FileSpreadsheet, RefreshCw, Search, Upload } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
 const API = '/api';
@@ -140,6 +140,46 @@ export default function TikTokInvoicePage({ onError, onNotice }: { onError: (mes
     }
   };
 
+  const downloadAll = () => {
+    onError('');
+    if (!items.length) {
+      onNotice('Danh sách hiện chưa có đơn TikTok để tải xuống.');
+      return;
+    }
+    try {
+      const rows = items.map((item, index) => [
+        index + 1,
+        item.valueA,
+        item.valueE,
+        item.valueF,
+        item.valueG,
+        item.matchedTime,
+        item.matchedCod,
+        item.exportedAt ? 'Đã xuất' : 'Chưa xuất',
+        item.exportedByName || '',
+        item.exportedAt ? dateTime(item.exportedAt) : '',
+        item.fileName,
+        item.rowNumber,
+        item.uploadedByName,
+        dateTime(item.uploadedAt)
+      ]);
+      const worksheet = XLSX.utils.aoa_to_sheet([
+        ['STT', 'Mã đơn', 'Seller SKU (cột E)', 'Product Name (cột F)', 'Quantity (cột G)', 'Thời gian (cột C đối chiếu)', 'COD (cột F đối chiếu)', 'Trạng thái hóa đơn', 'Người xuất hóa đơn', 'Thời điểm xuất hóa đơn', 'File nguồn', 'Dòng trong file nguồn', 'Người tải file', 'Thời điểm tải file'],
+        ...rows
+      ]);
+      worksheet['!cols'] = [
+        { wch: 7 }, { wch: 24 }, { wch: 22 }, { wch: 48 }, { wch: 14 }, { wch: 24 }, { wch: 18 },
+        { wch: 20 }, { wch: 24 }, { wch: 24 }, { wch: 32 }, { wch: 18 }, { wch: 24 }, { wch: 24 }
+      ];
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Đơn hàng TikTok');
+      XLSX.writeFile(workbook, 'don-hang-tiktok-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+      onNotice('Đã tải xuống Excel gồm ' + items.length + ' đơn TikTok.');
+    } catch (error) {
+      onError((error as Error).message || 'Không thể tạo file Excel.');
+    }
+  };
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase('vi');
     return items.filter(item => {
@@ -175,6 +215,7 @@ export default function TikTokInvoicePage({ onError, onNotice }: { onError: (mes
           <FileSpreadsheet size={16} /> {matching ? 'Đang đối chiếu…' : 'Đối chiếu Excel C/F'}
           <input type="file" accept=".xlsx,.xls" disabled={matching} onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void matchCodFile(file); event.currentTarget.value = ''; }} />
         </label>
+        <button type="button" className="btn-secondary" onClick={downloadAll} disabled={loading || items.length === 0}><Download size={16} /> Tải toàn bộ Excel</button>
         <div className="tiktok-invoice-counts">
           <button type="button" className={filter === 'pending' ? 'active' : ''} onClick={() => { setFilter('pending'); setPage(1); }}>Chưa xuất <b>{pendingCount}</b></button>
           <button type="button" className={filter === 'exported' ? 'active' : ''} onClick={() => { setFilter('exported'); setPage(1); }}>Đã xuất <b>{exportedCount}</b></button>
